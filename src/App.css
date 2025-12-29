@@ -1,0 +1,23 @@
+.App {
+  text-align: center;
+}
+
+@media (max-width: 1200px) {
+  div[style*="gridTemplateColumns"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 36px !important;
+  }
+  
+  h2 {
+    font-size: 20px !important;
+  }
+  
+  canvas {
+    max-width: 100%;
+  }
+}

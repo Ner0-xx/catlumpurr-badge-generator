@@ -1,0 +1,34 @@
+{
+  "name": "catlumpurr-badge-generator",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CATLUMPURR '26 Attendee Badge Generator - Create your personalized event badge for The Jupiverse Gathering",
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/catlumpurr-badge-generator.git"
+  },
+  "keywords": [
+    "catlumpurr",
+    "jupiter",
+    "jupiverse",
+    "badge-generator",
+    "event",
+    "solana"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "lucide-react": "^0.263.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
