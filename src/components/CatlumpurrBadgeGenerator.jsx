@@ -8,6 +8,7 @@ const CatlumpurrBadgeGenerator = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [attendeeName, setAttendeeName] = useState('');
+  const [stampColor, setStampColor] = useState('white');
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -18,9 +19,30 @@ const CatlumpurrBadgeGenerator = () => {
       reader.onload = (event) => {
         const img = new Image();
         img.onload = () => {
-          setUploadedImage(img);
-          setImagePosition({ x: 0, y: 0 });
-          setImageScale(1);
+          // Create a canvas to resize the image to 480x480
+          const resizeCanvas = document.createElement('canvas');
+          resizeCanvas.width = 480;
+          resizeCanvas.height = 480;
+          const resizeCtx = resizeCanvas.getContext('2d');
+          
+          // Calculate scaling to cover 480x480 (crop if needed)
+          const scale = Math.max(480 / img.width, 480 / img.height);
+          const scaledWidth = img.width * scale;
+          const scaledHeight = img.height * scale;
+          const x = (480 - scaledWidth) / 2;
+          const y = (480 - scaledHeight) / 2;
+          
+          // Draw resized image
+          resizeCtx.drawImage(img, x, y, scaledWidth, scaledHeight);
+          
+          // Create new image from resized canvas
+          const resizedImg = new Image();
+          resizedImg.onload = () => {
+            setUploadedImage(resizedImg);
+            setImagePosition({ x: 0, y: 0 });
+            setImageScale(1);
+          };
+          resizedImg.src = resizeCanvas.toDataURL();
         };
         img.src = event.target.result;
       };
@@ -174,7 +196,7 @@ const CatlumpurrBadgeGenerator = () => {
     ctx.rotate(-0.15);
     
     // Stamp circle
-    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeStyle = stampColor === 'white' ? '#FFFFFF' : '#000000';
     ctx.lineWidth = 8;
     ctx.setLineDash([5, 3]);
     ctx.beginPath();
@@ -182,55 +204,58 @@ const CatlumpurrBadgeGenerator = () => {
     ctx.stroke();
     ctx.setLineDash([]);
     
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = stampColor === 'white' ? '#FFFFFF' : '#000000';
     ctx.font = 'bold 22px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText("I'M", 0, -15);
+    ctx.fillText("I'M", 0, -8);
     ctx.font = 'bold 20px Arial';
-    ctx.fillText("ATTENDING", 0, 10);
-    ctx.font = 'bold 18px Arial';
-    ctx.fillText("2026", 0, 32);
+    ctx.fillText("ATTENDING", 0, 15);
     ctx.restore();
 
     // Bottom section - "SEE YOU AT" (adjusted for better visibility)
     const bottomY = 530;
-    const bottomTextX = canvas.width / 2 + 100; // Adjusted left slightly
+    const bottomTextX = canvas.width / 2 + 100;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFD700';
-    ctx.font = 'bold 32px Arial';
+    ctx.font = 'bold 24px Arial';
     ctx.fillText('SEE YOU AT', bottomTextX, bottomY);
 
     // Decorative lines (adjusted for new position)
     ctx.strokeStyle = '#FFD700';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(bottomTextX - 150, bottomY + 5);
-    ctx.lineTo(bottomTextX - 50, bottomY + 5);
+    ctx.moveTo(bottomTextX - 120, bottomY + 5);
+    ctx.lineTo(bottomTextX - 40, bottomY + 5);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(bottomTextX + 50, bottomY + 5);
-    ctx.lineTo(bottomTextX + 150, bottomY + 5);
+    ctx.moveTo(bottomTextX + 40, bottomY + 5);
+    ctx.lineTo(bottomTextX + 120, bottomY + 5);
     ctx.stroke();
 
     // CATLUMPURR '26
     ctx.fillStyle = '#00ff88';
-    ctx.font = 'bold 68px Arial';
+    ctx.font = 'bold 48px Arial';
     ctx.shadowColor = '#00ff88';
-    ctx.shadowBlur = 25;
-    ctx.fillText("CATLUMPURR '26", bottomTextX, bottomY + 70);
+    ctx.shadowBlur = 20;
+    ctx.fillText("CATLUMPURR '26", bottomTextX, bottomY + 55);
     ctx.shadowBlur = 0;
+
+    // Event date
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 18px Arial';
+    ctx.fillText('JAN 31 - FEB 2, 2026', bottomTextX, bottomY + 82);
 
     // THE JUPIVERSE GATHERING
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 20px Arial';
-    ctx.fillText('THE JUPIVERSE GATHERING', bottomTextX, bottomY + 100);
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText('THE JUPIVERSE GATHERING', bottomTextX, bottomY + 105);
 
     // Decorative line
     ctx.strokeStyle = '#FFD700';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(bottomTextX - 200, bottomY + 110);
-    ctx.lineTo(bottomTextX + 200, bottomY + 110);
+    ctx.moveTo(bottomTextX - 160, bottomY + 115);
+    ctx.lineTo(bottomTextX + 160, bottomY + 115);
     ctx.stroke();
 
     // Bottom glow effect
@@ -367,7 +392,7 @@ const CatlumpurrBadgeGenerator = () => {
       const ctx = canvas.getContext('2d');
       drawBadge(ctx, canvas);
     }
-  }, [uploadedImage, imagePosition, imageScale, attendeeName]);
+  }, [uploadedImage, imagePosition, imageScale, attendeeName, stampColor]);
 
   const downloadImage = () => {
     const canvas = canvasRef.current;
@@ -489,6 +514,55 @@ const CatlumpurrBadgeGenerator = () => {
                 onFocus={(e) => e.target.style.borderColor = '#00ff88'}
                 onBlur={(e) => e.target.style.borderColor = 'rgba(0, 255, 136, 0.3)'}
               />
+            </div>
+
+            {/* Stamp Color Toggle */}
+            <div style={{ marginBottom: '30px' }}>
+              <label style={{ color: '#00ff88', display: 'block', marginBottom: '8px', fontSize: '16px', fontWeight: 'bold' }}>
+                Stamp Color
+              </label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  onClick={() => setStampColor('white')}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: stampColor === 'white' ? '3px solid #00ff88' : '2px solid rgba(255, 255, 255, 0.2)',
+                    background: stampColor === 'white' ? 'rgba(255, 255, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#ffffff', border: '2px solid #333' }}></div>
+                  White
+                </button>
+                <button
+                  onClick={() => setStampColor('black')}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: stampColor === 'black' ? '3px solid #00ff88' : '2px solid rgba(255, 255, 255, 0.2)',
+                    background: stampColor === 'black' ? 'rgba(255, 255, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#000000', border: '2px solid #666' }}></div>
+                  Black
+                </button>
+              </div>
             </div>
 
             {uploadedImage && (
